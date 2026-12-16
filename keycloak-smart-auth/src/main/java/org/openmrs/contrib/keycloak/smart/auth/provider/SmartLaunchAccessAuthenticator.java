@@ -131,6 +131,7 @@ public class SmartLaunchAccessAuthenticator implements Authenticator {
 			appToken = TokenVerifier.create(appTokenString, JsonWebToken.class).getToken();
 		}
 		catch (IOException | VerificationException e) {
+			logger.warnf(e, "Refused the app token OpenMRS returned for realm %s", context.getRealm().getName());
 			context.failure(AuthenticationFlowError.INTERNAL_ERROR, context.form()
 					.setError(Messages.INVALID_PARAMETER)
 					.createErrorPage(Response.Status.INTERNAL_SERVER_ERROR));
