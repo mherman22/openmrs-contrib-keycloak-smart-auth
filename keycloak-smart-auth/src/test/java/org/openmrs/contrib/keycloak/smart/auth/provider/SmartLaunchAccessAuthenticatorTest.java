@@ -351,6 +351,19 @@ public class SmartLaunchAccessAuthenticatorTest {
 			verify(authSession, never()).setAuthenticatedUser(any());
 		}
 
+		/** The next authenticator in the flow must not inherit a launch this one refused. */
+		@Test
+		public void action_shouldWriteNoLaunchContextWhenTheRealmHasNoUserForTheTokensSubject() throws Exception {
+			Map<String, Object> claims = new HashMap<>();
+			claims.put("patient", PATIENT_UUID);
+			returningFromOpenmrs(appToken(CLINICIAN, claims, SECRET));
+			lenient().when(users.getUserByUsername(realm, CLINICIAN)).thenReturn(null);
+
+			authenticator.action(context);
+
+			assertTrue(userSessionNotes.isEmpty(), "no launch context should be written; got " + userSessionNotes);
+		}
+
 		/** The token travels in a query string, so an expired one must not be replayable. */
 		@Test
 		public void action_shouldRefuseAnExpiredToken() throws Exception {

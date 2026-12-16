@@ -144,8 +144,6 @@ public class SmartLaunchAccessAuthenticator implements Authenticator {
 			return;
 		}
 
-		SmartLaunchAuthenticator.writeContextNotes(authSession, appToken.getOtherClaims());
-
 		UserModel user = context.getSession().users().getUserByUsername(context.getRealm(), username);
 
 		if (user == null) {
@@ -156,6 +154,7 @@ public class SmartLaunchAccessAuthenticator implements Authenticator {
 			return;
 		}
 
+		SmartLaunchAuthenticator.writeContextNotes(authSession, appToken.getOtherClaims());
 		authSession.setAuthenticatedUser(user);
 
 		context.success();
