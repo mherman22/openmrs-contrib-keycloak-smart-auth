@@ -146,14 +146,12 @@ public class SmartLaunchAccessAuthenticatorTest {
 		lenient().doAnswer(inv -> userSessionNotes.put(inv.getArgument(0), inv.getArgument(1))).when(authSession)
 				.setUserSessionNote(anyString(), any());
 
-		// The error path renders a form; Response.status() needs the delegate stubbed below.
 		LoginFormsProvider forms = mock(LoginFormsProvider.class);
 		lenient().when(context.form()).thenReturn(forms);
 		lenient().when(forms.setError(anyString())).thenReturn(forms);
 		lenient().when(forms.createErrorPage(any())).thenReturn(mock(Response.class));
 
-		// Only jakarta.ws.rs-api is on the test classpath, so Response.status(...) has no delegate to
-		// build with. Stubbing one is what makes the redirect this authenticator issues observable.
+		// Stubbed because the test classpath has no JAX-RS implementation to build a redirect with.
 		responseBuilder = mock(Response.ResponseBuilder.class);
 		lenient().when(responseBuilder.status(any(Response.StatusType.class))).thenReturn(responseBuilder);
 		lenient().when(responseBuilder.header(anyString(), any())).thenReturn(responseBuilder);

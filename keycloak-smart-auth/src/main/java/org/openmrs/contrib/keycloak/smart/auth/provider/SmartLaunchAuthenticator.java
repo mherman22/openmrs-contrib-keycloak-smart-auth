@@ -159,7 +159,6 @@ public class SmartLaunchAuthenticator implements Authenticator {
 				context.getUriInfo()
 		);
 
-		// This URL will be used by the application to submit the action token above to return back to the flow
 		String submitActionTokenUrl = Urls
 				.actionTokenBuilder(context.getUriInfo().getBaseUri(), token, clientId, authSession.getTabId(), null)
 				.queryParam(Constants.EXECUTION, context.getExecution().getId())

@@ -32,7 +32,6 @@ $KEYCLOAK_HOME/bin/kc.sh build
 
 The Keycloak version is pinned, not floated: every SPI here is one Keycloak marks internal, logging
 `KC-SERVICES0047` for each, so an upgrade can break this plugin with no compiler warning.
-[UPGRADING.md](UPGRADING.md) lists those couplings and how to verify each one on a version bump.
 
 ## The JAR alone does nothing
 

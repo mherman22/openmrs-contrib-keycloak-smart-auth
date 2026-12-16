@@ -151,8 +151,7 @@ public class SmartLaunchSecretTest {
 		}
 
 		/**
-		 * The audience validator is the precedent this follows; if it ever grows a default, the
-		 * reasoning above stopped being applied consistently.
+		 * The allowed audiences, like the launch secret, are a value each deployment must choose.
 		 */
 		@Test
 		public void getConfigProperties_shouldOfferNoDefaultForTheAllowedAudiences() {

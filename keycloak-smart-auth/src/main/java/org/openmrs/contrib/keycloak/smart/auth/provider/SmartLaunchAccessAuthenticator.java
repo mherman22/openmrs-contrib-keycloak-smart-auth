@@ -144,8 +144,7 @@ public class SmartLaunchAccessAuthenticator implements Authenticator {
 		UserModel user = context.getSession().users().getUserByUsername(context.getRealm(), username);
 
 		if (user == null) {
-			// success() here would complete the execution with nobody authenticated, which Keycloak
-			// turns into an UNKNOWN_USER error page. Reported as attempted so the login form can run.
+			// Not success(): with no user, Keycloak shows an UNKNOWN_USER page instead of the login form.
 			logger.warnf("OpenMRS returned a launch for '%s', which realm %s has no user for; "
 					+ "leaving the launch to the next authenticator", username, context.getRealm().getName());
 			context.attempted();

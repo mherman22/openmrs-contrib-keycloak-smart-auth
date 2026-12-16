@@ -126,8 +126,7 @@ public class ProviderContractTest {
 		assertTrue(declared.stream().anyMatch(n -> n.endsWith("SmartLaunchAccessAuthenticatorFactory")));
 		assertEquals(4, declared.size(), "unexpected number of registered authenticators; update this test deliberately");
 
-		// The assertions above read the services file, so they cannot see a factory that is in the jar and
-		// not in the file. This walks the compiled classes instead, which is the direction that hazard runs.
+		// A factory compiled into the jar but missing from the services file shows up only in this scan.
 		List<String> compiled = implementationsOnTheClasspath(AuthenticatorFactory.class);
 
 		assertTrue(compiled.contains(AlternativeUsernamePasswordFormFactory.class.getName()),
@@ -231,7 +230,6 @@ public class ProviderContractTest {
 	public void getId_shouldNotShadowAnyBuiltInKeycloakAuthenticator() throws Exception {
 		Set<String> builtInIds = builtInAuthenticatorIds();
 
-		// Without this the loop below would pass by finding nothing to compare against.
 		assertFalse(builtInIds.isEmpty(), "no built-in authenticator ids were read, so the check is vacuous");
 		assertTrue(builtInIds.contains(new UsernamePasswordFormFactory().getId()),
 				"the built-in login form should be among the ids read; " + builtInIds.size() + " were found");
