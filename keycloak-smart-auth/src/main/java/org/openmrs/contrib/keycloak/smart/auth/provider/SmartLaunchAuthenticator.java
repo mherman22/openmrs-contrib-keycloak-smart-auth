@@ -44,6 +44,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -100,11 +101,9 @@ public class SmartLaunchAuthenticator implements Authenticator {
 	}
 
 	private void selectPatient(AuthenticationFlowContext context) {
-		String patientSelectionUrl = null;
-		if (context.getAuthenticatorConfig() != null) {
-			patientSelectionUrl = context.getAuthenticatorConfig().getConfig()
-					.get(SmartLaunchAuthenticatorFactory.CONFIG_SMART_PATIENT_SELECTION_URL);
-		}
+		Map<String, String> config = context.getAuthenticatorConfig() == null ? Collections.emptyMap()
+				: context.getAuthenticatorConfig().getConfig();
+		String patientSelectionUrl = config.get(SmartLaunchAuthenticatorFactory.CONFIG_SMART_PATIENT_SELECTION_URL);
 
 		if (patientSelectionUrl == null) {
 			patientSelectionUrl = DEFAULT_PATIENT_SELECTION_APP_URL;
@@ -119,8 +118,7 @@ public class SmartLaunchAuthenticator implements Authenticator {
 		}
 
 		List<String> scopes = Arrays.stream(scope.split("\\s+")).collect(Collectors.toList());
-		String supportedParams = context.getAuthenticatorConfig().getConfig()
-				.get(SmartLaunchAuthenticatorFactory.CONFIG_EXTERNAL_SMART_LAUNCH_SUPPORTED_PARAMS);
+		String supportedParams = config.get(SmartLaunchAuthenticatorFactory.CONFIG_EXTERNAL_SMART_LAUNCH_SUPPORTED_PARAMS);
 		if (supportedParams == null || supportedParams.isEmpty()) {
 			context.attempted();
 			return;
