@@ -177,9 +177,14 @@ public class SmartLaunchAccessAuthenticatorTest {
 
 	/** A token shaped like the one the OpenMRS module signs and returns. */
 	private static String appToken(String subject, Map<String, Object> claims, String secret) throws Exception {
+		return appToken(subject, claims, secret, Time.currentTime() + 60);
+	}
+
+	private static String appToken(String subject, Map<String, Object> claims, String secret, long exp)
+			throws Exception {
 		JsonWebToken token = new JsonWebToken();
 		token.subject(subject);
-		token.exp((long) Time.currentTime() + 60);
+		token.exp(exp);
 		claims.forEach(token::setOtherClaims);
 
 		KeyWrapper key = new KeyWrapper();
@@ -342,6 +347,18 @@ public class SmartLaunchAccessAuthenticatorTest {
 			authenticator.action(context);
 
 			verify(context).attempted();
+			verify(context, never()).success();
+			verify(authSession, never()).setAuthenticatedUser(any());
+		}
+
+		/** The token travels in a query string, so an expired one must not be replayable. */
+		@Test
+		public void action_shouldRefuseAnExpiredToken() throws Exception {
+			returningFromOpenmrs(appToken(CLINICIAN, new HashMap<>(), SECRET, Time.currentTime() - 60));
+
+			authenticator.action(context);
+
+			verify(context).failure(eq(AuthenticationFlowError.INTERNAL_ERROR), any());
 			verify(context, never()).success();
 			verify(authSession, never()).setAuthenticatedUser(any());
 		}

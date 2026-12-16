@@ -207,6 +207,7 @@ public class SmartLaunchAccessAuthenticator implements Authenticator {
 			throws VerificationException, IOException {
 		TokenVerifier.create(appTokenString, JsonWebToken.class)
 				.secretKey(getSecretKey(context.getAuthenticatorConfig(), context.getRealm().getName()))
+				.withChecks(TokenVerifier.IS_ACTIVE)
 				.verify();
 	}
 }
