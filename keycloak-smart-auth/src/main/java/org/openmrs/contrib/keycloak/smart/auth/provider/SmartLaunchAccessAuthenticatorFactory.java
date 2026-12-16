@@ -23,6 +23,11 @@ import java.util.List;
 import static org.keycloak.provider.ProviderConfigProperty.PASSWORD;
 import static org.keycloak.provider.ProviderConfigProperty.STRING_TYPE;
 
+/**
+ * Registers {@link SmartLaunchAccessAuthenticator} with Keycloak and declares its settings: the
+ * OpenMRS URL an EHR launch sends the browser to, and the secret shared with the OpenMRS SMART on FHIR
+ * module that verifies the token coming back.
+ */
 public class SmartLaunchAccessAuthenticatorFactory implements AuthenticatorFactory {
 
 	private static final AuthenticationExecutionModel.Requirement[] REQUIREMENT_CHOICES = {

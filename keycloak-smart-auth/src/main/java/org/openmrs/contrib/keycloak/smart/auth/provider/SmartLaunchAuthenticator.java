@@ -58,6 +58,14 @@ import org.openmrs.contrib.keycloak.smart.auth.token.SmartUserNameToken;
 
 import static org.keycloak.OAuth2Constants.JWT;
 
+/**
+ * Establishes patient context in a standalone launch. A request that already carries a
+ * {@code launch} parameter passes straight through. Otherwise, when the requested scopes or the
+ * client's default scopes name a supported {@code launch/*} context type, the clinician is sent to
+ * the OpenMRS patient selection application with a signed token naming them. The token OpenMRS
+ * returns is verified with the shared secret, and the context it carries is written onto the session
+ * for the claim mapper.
+ */
 public class SmartLaunchAuthenticator implements Authenticator {
 
 	public static final String QUERY_PARAM_APP_TOKEN = "app_token";
@@ -216,10 +224,6 @@ public class SmartLaunchAuthenticator implements Authenticator {
 		context.success();
 	}
 
-	/**
-	 * Writes the launch context onto the authentication session for the claim mapper. Every
-	 * {@link #CONTEXT_NOTES} entry is written, so nothing survives from a previous launch.
-	 */
 	static void writeContextNotes(AuthenticationSessionModel authSession, Map<String, Object> claims) {
 		for (String note : CONTEXT_NOTES) {
 			Object value = claims.get(note);
@@ -253,7 +257,6 @@ public class SmartLaunchAuthenticator implements Authenticator {
 
 	private String buildUserNameToken(AuthenticationFlowContext context, int absoluteExpirationInSecs, String clientId,
 			String patientSelectionUrl) throws IOException {
-		// Says the user pre-authenticated with Keycloak, so OpenMRS can sign them in to pick a patient.
 		UserModel user = context.getUser();
 		String userName = user == null ? null : user.getUsername();
 

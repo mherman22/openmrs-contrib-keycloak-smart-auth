@@ -47,8 +47,8 @@ import org.keycloak.protocol.ProtocolMapper;
 import org.openmrs.contrib.keycloak.smart.auth.provider.AlternativeUsernamePasswordFormFactory;
 
 /**
- * Constraints on provider identity that Keycloak enforces at realm-import time rather than at compile
- * time. Each assertion here corresponds to a failure that has actually happened during this port.
+ * Checks provider identity and registration constraints that Keycloak enforces only at startup or
+ * realm import, not at compile time.
  */
 public class ProviderContractTest {
 
@@ -63,8 +63,7 @@ public class ProviderContractTest {
 	/**
 	 * Every SPI this plugin registers into. A line naming a class the jar does not contain, or one that
 	 * does not implement the SPI whose file it sits in, makes ServiceLoader throw for the whole SPI, so
-	 * each file needs checking, not just the authenticators. The interface is carried alongside the file
-	 * name because the file name is the only thing that says which SPI a line is claiming to implement.
+	 * each file needs checking, not just the authenticators.
 	 */
 	private static final List<Class<?>> REGISTERED_SPIS = Arrays.asList(
 			AuthenticatorFactory.class,
@@ -87,16 +86,10 @@ public class ProviderContractTest {
 
 	private static final Predicate<String> OURS = name -> name.startsWith(OUR_PACKAGE);
 
-	/** Reads the service registration file, so the test covers what Keycloak will actually load. */
 	private static List<String> declaredFactoryClassNames() throws IOException {
 		return declaredClassNames(SERVICES_FILE, OURS);
 	}
 
-	/**
-	 * Class names from every copy of {@code servicesFile} on the classpath that {@code selector}
-	 * accepts. Keycloak ships its own copy of each of these files, so the selector decides whose
-	 * registrations a caller is looking at rather than which copy happens to be found first.
-	 */
 	private static List<String> declaredClassNames(String servicesFile, Predicate<String> selector)
 			throws IOException {
 		List<String> names = new ArrayList<>();
@@ -138,17 +131,10 @@ public class ProviderContractTest {
 		}
 	}
 
-	/**
-	 * This plugin's classes on the classpath that implement {@code spi}, found by walking the compiled
-	 * output rather than the registration file, so a class present in the jar and absent from the file is
-	 * visible. Classes are loaded without initialising them; only directory classpath entries are walked,
-	 * which is what Surefire hands us, and the caller asserts the walk found something. Both compiled
-	 * roots are walked, so a test-only AuthenticatorFactory in this package would have to be registered
-	 * too -- put one outside this package rather than adding a services entry for it.
-	 */
 	private static List<String> implementationsOnTheClasspath(Class<?> spi) throws Exception {
 		List<String> names = new ArrayList<>();
 		ClassLoader loader = ProviderContractTest.class.getClassLoader();
+		// Test classes in this package are walked too, so keep test-only factories out of it.
 		Enumeration<URL> roots = loader.getResources(OUR_PACKAGE.replace('.', '/'));
 
 		while (roots.hasMoreElements()) {
@@ -258,8 +244,7 @@ public class ProviderContractTest {
 	 * A services line naming a class the jar does not contain, or one that does not implement the SPI its
 	 * file is named for, makes ServiceLoader throw ServiceConfigurationError for that whole SPI, taking
 	 * every sibling registered in the same file down with it -- at Keycloak startup, with nothing to see
-	 * at build time. Deleting a line is caught by the emptiness check; replacing a line with a class of
-	 * the wrong type is caught by the assertInstanceOf, which is the copy-pasted-filename case.
+	 * at build time.
 	 */
 	@Test
 	public void services_shouldNameOnlyClassesThatCanBeLoaded() throws Exception {

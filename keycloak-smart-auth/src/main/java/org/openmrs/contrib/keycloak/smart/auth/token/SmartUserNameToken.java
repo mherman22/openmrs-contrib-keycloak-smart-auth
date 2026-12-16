@@ -14,6 +14,11 @@ import org.keycloak.representations.JsonWebToken;
 
 import java.net.URL;
 
+/**
+ * The signed token a standalone launch sends to OpenMRS to say which Keycloak user is choosing a
+ * patient, so OpenMRS can sign them in without a password. Its subject is the username and its
+ * audience the origin of the patient selection application.
+ */
 public class SmartUserNameToken extends JsonWebToken {
 
 	public static final String TOKEN_TYPE = "smart-username-token";

@@ -89,15 +89,10 @@ public class SmartAudienceValidatorTest {
 		clientNotes.put(SmartAudienceValidator.CLIENT_REQUEST_PARAM_PREFIX + param, value);
 	}
 
-	/**
-	 * The shape a parameter Keycloak recognises actually arrives in: a plain client note under the
-	 * parameter's own name, with no prefix. {@code resource} is such a parameter.
-	 */
 	private void presentPlain(String param, String value) {
 		clientNotes.put(param, value);
 	}
 
-	/** Asserts the request was rejected, and that it was rejected rather than merely not accepted. */
 	private void assertRejected() {
 		verify(context, never()).success();
 		ArgumentCaptor<AuthenticationFlowError> error = ArgumentCaptor.forClass(AuthenticationFlowError.class);
@@ -256,8 +251,7 @@ public class SmartAudienceValidatorTest {
 		}
 
 		/**
-		 * The bypasses a prefix or substring comparison would let through. Each of these contains the
-		 * permitted audience, so any implementation reaching for startsWith or contains fails here.
+		 * Near misses that a prefix, substring, scheme-blind or slash-stripping comparison would accept.
 		 */
 		@ValueSource(strings = {
 				// extra path characters appended directly

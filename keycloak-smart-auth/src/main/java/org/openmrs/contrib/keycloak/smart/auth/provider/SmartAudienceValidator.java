@@ -28,7 +28,8 @@ import org.keycloak.sessions.AuthenticationSessionModel;
 
 /**
  * Validates the {@code aud} SMART App Launch 2.x requires, so a token minted for one FHIR server is
- * not replayable against another trusting the same realm. Exact matching; unconfigured rejects all.
+ * not replayable against another trusting the same realm. Matching is exact, and an unconfigured
+ * validator rejects every request.
  */
 public class SmartAudienceValidator implements Authenticator {
 
@@ -42,8 +43,8 @@ public class SmartAudienceValidator implements Authenticator {
 	public static final String CLIENT_REQUEST_PARAM_PREFIX = "client_request_param_";
 
 	/**
-	 * {@code aud} is what SMART specifies; {@code resource} and {@code audience} are the RFC 8707
-	 * equivalents, which real clients have been seen sending.
+	 * {@code aud} is what SMART specifies; {@code resource} (RFC 8707) and {@code audience} (RFC 8693)
+	 * are equivalents real clients have been seen sending.
 	 */
 	static final List<String> AUDIENCE_PARAMS = Arrays.asList("aud", "resource", "audience");
 
@@ -72,12 +73,6 @@ public class SmartAudienceValidator implements Authenticator {
 		context.success();
 	}
 
-	/**
-	 * Reads the audience the client presented, preferring {@code aud} and falling back to the
-	 * recognised aliases in order. Both note spellings are read for each: {@code aud} and
-	 * {@code audience} are unknown to Keycloak and arrive prefixed, while {@code resource} is one of
-	 * its own parameters and arrives as a plain note under that name.
-	 */
 	private String presentedAudience(AuthenticationSessionModel authSession) {
 		if (authSession == null) {
 			return null;
@@ -98,10 +93,6 @@ public class SmartAudienceValidator implements Authenticator {
 		return null;
 	}
 
-	/**
-	 * The configured audiences, normalised. Whitespace and newlines both separate entries so the
-	 * value reads sensibly in the admin console's multi-line field.
-	 */
 	private List<String> configuredAudiences(AuthenticationFlowContext context) {
 		final List<String> audiences = new ArrayList<>();
 
@@ -116,6 +107,7 @@ public class SmartAudienceValidator implements Authenticator {
 			return audiences;
 		}
 
+		// Commas or any whitespace, newlines included, separate entries.
 		for (String candidate : configured.split("[\\s,]+")) {
 			String normalized = normalize(candidate);
 			if (normalized != null) {
@@ -126,15 +118,12 @@ public class SmartAudienceValidator implements Authenticator {
 		return audiences;
 	}
 
-	/**
-	 * Trims whitespace and one trailing slash, so a FHIR base matches however it was written.
-	 * Otherwise exact, including case.
-	 */
 	private String normalize(String audience) {
 		if (StringUtils.isBlank(audience)) {
 			return null;
 		}
 
+		// Case-sensitive on purpose: only one trailing slash is forgiven.
 		String trimmed = audience.trim();
 		return trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
 	}
@@ -148,7 +137,6 @@ public class SmartAudienceValidator implements Authenticator {
 
 	@Override
 	public void action(AuthenticationFlowContext context) {
-		// Nothing is submitted back to this authenticator; validation happens up front.
 		authenticate(context);
 	}
 

@@ -36,7 +36,7 @@ The Keycloak version is pinned, not floated: every SPI here is one Keycloak mark
 ## The JAR alone does nothing
 
 Nothing here registers itself into an authentication flow, so a provider Keycloak has loaded but never
-invokes is invisible. The wiring — flow, client, scopes, mappers — lives in a realm, and the realm is
+invokes is invisible. The wiring (flow, client, scopes, mappers) lives in a realm, and the realm is
 **not in this repository**: it names OpenMRS's URLs, the FHIR audience, database credentials and a
 provider from another repository, so it belongs to the deployment. It is kept as an environment-rendered
 template in the SMART on FHIR distribution, with a script that imports it into a throwaway Keycloak and
@@ -81,10 +81,10 @@ An execution refers to a block by its alias.
 | `smart_launch_access_secret_key` | Verifies the signed token OpenMRS returns naming the clinician. The EHR path signs nothing itself: it hands the browser a return URL, not a token. |
 | `smart_patient_selection_url` | Where a standalone launch sends the clinician to choose a patient. `{TOKEN}` is substituted. |
 | `smart_launch_secret_key` | Signs the token that carries that choice back. The same shared secret. |
-| `smart_launch_supported_params` | Which `launch/*` context types this deployment can establish, space separated. A launch asking for anything else is passed over rather than half-served. |
+| `smart_launch_supported_params` | Which `launch/*` context types this deployment can establish, space separated. A standalone launch whose requested or client-default scopes name at least one of these goes to patient selection, one naming none skips it, and with this key unset the authenticator reports attempted and does nothing. |
 
 Both secret keys hold the same value the OpenMRS module reads from its own configuration. Treat it as a
-private key — anything able to sign with it can assert any username to Keycloak without a password.
+private key: anything able to sign with it can assert any username to Keycloak without a password.
 Everything here fails closed, so a missing key or audience rejects every request rather than letting one
 through unchecked. Neither key has a default, deliberately: a default is a secret every deployment
 shares, and an authenticator with nothing configured refuses the launch instead.

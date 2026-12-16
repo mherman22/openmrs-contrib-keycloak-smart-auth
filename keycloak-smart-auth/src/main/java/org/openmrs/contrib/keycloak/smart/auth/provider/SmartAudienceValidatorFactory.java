@@ -22,6 +22,11 @@ import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.KeycloakSessionFactory;
 import org.keycloak.provider.ProviderConfigProperty;
 
+/**
+ * Registers {@link SmartAudienceValidator} with Keycloak and declares its setting, the FHIR server
+ * base URLs an authorization request may name as its audience. A flow can require or disable the
+ * validator but not make it an alternative.
+ */
 public class SmartAudienceValidatorFactory implements AuthenticatorFactory {
 
 	/** At most 36 characters: AUTHENTICATION_EXECUTION.AUTHENTICATOR is VARCHAR(36). */

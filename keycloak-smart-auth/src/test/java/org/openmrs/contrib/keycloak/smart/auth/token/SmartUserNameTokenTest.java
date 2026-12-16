@@ -17,6 +17,10 @@ import java.net.URL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests how {@link SmartUserNameToken#audienceFor(URL)} reduces a patient selection URL to the origin
+ * used as the token's audience.
+ */
 class SmartUserNameTokenTest {
 	
 	private static String audienceOf(String url) throws MalformedURLException {

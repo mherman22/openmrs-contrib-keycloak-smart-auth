@@ -28,8 +28,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Puts SMART launch context where a client can read it. All three token mappers are implemented: apps
- * read the response, resource servers see only the access token, {@code fhirUser} goes in the id_token.
+ * Puts SMART launch context where a client can read it. {@code patient} and {@code encounter} go into
+ * the token response an app reads, and the session note a mapper instance names becomes a claim in
+ * the tokens that instance is configured for, which is how {@code fhirUser} reaches the id token.
  */
 public class SmartContextClaimMapper extends AbstractOIDCProtocolMapper
 		implements OIDCAccessTokenResponseMapper, OIDCAccessTokenMapper, OIDCIDTokenMapper {
@@ -145,7 +146,6 @@ public class SmartContextClaimMapper extends AbstractOIDCProtocolMapper
 			return;
 		}
 
-		// Keycloak splits the dotted claim path and builds the nested maps itself.
 		OIDCAttributeMapperHelper.mapClaim(token, mappingModel, attributeValue);
 	}
 }

@@ -36,6 +36,14 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
+/**
+ * Identifies the clinician in an EHR launch. When the authorization request carries a
+ * {@code launch} parameter and a scope, it sends the browser to OpenMRS, which returns a token signed
+ * with the shared secret naming the clinician signed in there and the launch context. This
+ * authenticator verifies that token, writes the context onto the session and authenticates the
+ * matching Keycloak user. With no launch parameter, no token returned or no matching user, it reports
+ * attempted so the next alternative in the flow runs.
+ */
 public class SmartLaunchAccessAuthenticator implements Authenticator {
 
 	public static final String QUERY_PARAM_APP_TOKEN = "app_token";
@@ -46,10 +54,6 @@ public class SmartLaunchAccessAuthenticator implements Authenticator {
 
 	private static final Logger logger = Logger.getLogger(SmartLaunchAccessAuthenticator.class);
 
-	/**
-	 * Hands the browser to OpenMRS to say who is signed in, returning to this same execution. Not a
-	 * Keycloak action token: those name a user, and an EHR launch has nobody authenticated yet.
-	 */
 	@Override
 	public void authenticate(AuthenticationFlowContext context) {
 
@@ -71,6 +75,7 @@ public class SmartLaunchAccessAuthenticator implements Authenticator {
 
 			final AuthenticationSessionModel authSession = context.getAuthenticationSession();
 
+			// Not an action token, which names a user an EHR launch does not have yet.
 			final String accessCode = context.generateAccessCode();
 			final String actionUrl = context.getActionUrl(accessCode).toString();
 			final String submitUrl = actionUrl + (actionUrl.contains("?") ? "&" : "?") + QUERY_PARAM_APP_TOKEN

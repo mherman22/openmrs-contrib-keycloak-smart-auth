@@ -21,6 +21,12 @@ import org.keycloak.events.EventType;
 import org.keycloak.services.messages.Messages;
 import org.openmrs.contrib.keycloak.smart.auth.provider.SmartLaunchAuthenticator;
 
+/**
+ * Handles the action token a standalone launch issues before sending the clinician to choose a
+ * patient. When OpenMRS sends the browser back with it, the handler marks the authentication session
+ * as returning from patient selection and resumes the realm's browser flow, so
+ * {@link SmartLaunchAuthenticator} reads the chosen context.
+ */
 public class SmartPatientSelectionActionTokenHandler extends AbstractActionTokenHandler<SmartPatientSelectionActionToken> {
 
 	public SmartPatientSelectionActionTokenHandler() {

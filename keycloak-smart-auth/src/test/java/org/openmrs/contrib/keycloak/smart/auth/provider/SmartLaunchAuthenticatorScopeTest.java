@@ -88,7 +88,7 @@ public class SmartLaunchAuthenticatorScopeTest {
 
 	@Test
 	public void getLaunchScopes_shouldExtractExactlyWhatTheOpenmrsPickersSwitchOn() {
-		// SmartLaunchOptionSelected on the OpenMRS side tests for these two tokens.
+		// The OpenMRS module matches on these launch type names.
 		Set<String> produced = new HashSet<>(
 				Arrays.asList(authenticator.getLaunchScopes("launch/patient launch/encounter").split("\\s+")));
 

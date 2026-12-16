@@ -74,7 +74,6 @@ public class SmartContextClaimMapperTest {
 		lenient().when(userSession.getNote(anyString())).thenAnswer(inv -> notes.get(inv.getArgument(0)));
 	}
 
-	/** A mapper model configured the way the realm import configures it. */
 	private ProtocolMapperModel mapperModel(String sessionNote, String claimName) {
 		ProtocolMapperModel model = new ProtocolMapperModel();
 		model.setProtocolMapper(SmartContextClaimMapper.PROVIDER_ID);
@@ -139,10 +138,7 @@ public class SmartContextClaimMapperTest {
 		assertTrue(result.getOtherClaims().isEmpty(), "an unlaunched token should carry no SMART context at all");
 	}
 
-	/**
-	 * Keycloak 26 removed splitClaimPath, so mapClaim replaced it; this pins that dotted claim names
-	 * still nest.
-	 */
+	/** Pins that a dotted claim name nests rather than becoming a literal key. */
 	@Test
 	public void transformAccessTokenResponse_shouldNestADottedClaimName() {
 		notes.put(SmartContextClaimMapper.SMART_PATIENT_PARAMS, PATIENT_UUID);
@@ -174,10 +170,6 @@ public class SmartContextClaimMapperTest {
 		assertFalse(result.getOtherClaims().containsKey("whatever"));
 	}
 
-	/**
-	 * The access token and the id token are separate destinations from the token response, each gated
-	 * by its own config flag. A resource server sees only the access token.
-	 */
 	private ProtocolMapperModel tokenModel(String sessionNote, String claimName, boolean accessToken,
 			boolean idToken) {
 		ProtocolMapperModel model = mapperModel(sessionNote, claimName);
@@ -186,8 +178,8 @@ public class SmartContextClaimMapperTest {
 		return model;
 	}
 
-	/** transformAccessToken consults the client for the lightweight-token setting before mapping. */
 	private void stubLightweightTokenLookup() {
+		// transformAccessToken reads the client's lightweight-token setting before mapping.
 		KeycloakContext keycloakContext = org.mockito.Mockito.mock(KeycloakContext.class);
 		ClientModel client = org.mockito.Mockito.mock(ClientModel.class);
 		lenient().when(keycloakSession.getContext()).thenReturn(keycloakContext);
@@ -248,8 +240,6 @@ public class SmartContextClaimMapperTest {
 	 * TokenManager filters mappers by {@code instanceof} before calling any of them, so dropping one of
 	 * these interfaces silently empties that destination -- the transform method stays inherited from
 	 * AbstractOIDCProtocolMapper and keeps working when called directly, so only the type catches it.
-	 * These are the destinations SMART reads launch context from; TokenManager dispatches on further
-	 * mapper interfaces, which this mapper does not implement.
 	 */
 	@Test
 	public void mapper_shouldDeclareTheInterfacesForTheTokenResponseAccessTokenAndIdToken() {
