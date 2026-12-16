@@ -47,6 +47,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 public class SmartContextClaimMapperTest {
 
+	// The user-session note the realm's fhirUser mapper names.
+	private static final String FHIR_USER_NOTE = "smart-oidc-note.fhirUser";
+
+
 	private static final String PATIENT_UUID = "6a1b2c3d-0000-4444-8888-abcdefabcdef";
 
 	private static final String VISIT_UUID = "9f8e7d6c-1111-4222-9333-fedcbafedcba";
@@ -215,10 +219,10 @@ public class SmartContextClaimMapperTest {
 
 	@Test
 	public void transformIDToken_shouldPutFhirUserInTheIdToken() {
-		notes.put(SmartContextClaimMapper.SMART_FHIR_USER_PARAMS, "Practitioner/" + PATIENT_UUID);
+		notes.put(FHIR_USER_NOTE, "Practitioner/" + PATIENT_UUID);
 
 		IDToken token = mapper.transformIDToken(new IDToken(),
-				tokenModel(SmartContextClaimMapper.SMART_FHIR_USER_PARAMS, "fhirUser", false, true), keycloakSession,
+				tokenModel(FHIR_USER_NOTE, "fhirUser", false, true), keycloakSession,
 				userSession, clientSessionContext);
 
 		assertEquals("Practitioner/" + PATIENT_UUID, token.getOtherClaims().get("fhirUser"),
@@ -227,10 +231,10 @@ public class SmartContextClaimMapperTest {
 
 	@Test
 	public void transformIDToken_shouldWriteNothingWhenTheLaunchEstablishedNoContext() {
-		notes.put(SmartContextClaimMapper.SMART_FHIR_USER_PARAMS, "");
+		notes.put(FHIR_USER_NOTE, "");
 
 		IDToken token = mapper.transformIDToken(new IDToken(),
-				tokenModel(SmartContextClaimMapper.SMART_FHIR_USER_PARAMS, "fhirUser", false, true), keycloakSession,
+				tokenModel(FHIR_USER_NOTE, "fhirUser", false, true), keycloakSession,
 				userSession, clientSessionContext);
 
 		assertFalse(token.getOtherClaims().containsKey("fhirUser"));

@@ -41,8 +41,6 @@ public class SmartContextClaimMapper extends AbstractOIDCProtocolMapper
 
 	public static final String SMART_VISIT_PARAMS = "smart-oidc-note.visit";
 
-	public static final String SMART_FHIR_USER_PARAMS = "smart-oidc-note.fhirUser";
-
 	private static final List<ProviderConfigProperty> CONFIG_PROPERTIES = new ArrayList<>();
 
 	static {
