@@ -142,17 +142,18 @@ public class SmartLaunchAuthenticator implements Authenticator {
 		int absoluteExpirationInSecs = Time.currentTime() + validityInSecs;
 		final AuthenticationSessionModel authSession = context.getAuthenticationSession();
 		final String clientId = authSession.getClient().getClientId();
+		final String authSessionId = AuthenticationSessionCompoundId.fromAuthSession(authSession).getEncodedId();
 
 		// Create a token used to return back to the current authentication flow
 		SmartPatientSelectionActionToken externalToken = new SmartPatientSelectionActionToken(
 				context.getUser().getId(),
 				absoluteExpirationInSecs,
-				AuthenticationSessionCompoundId.fromAuthSession(authSession).getEncodedId()
+				authSessionId
 		);
 
 		try {
 			externalToken
-					.setNote("user", buildUserNameToken(context, absoluteExpirationInSecs, clientId, patientSelectionUrl));
+					.setNote("user", buildUserNameToken(context, absoluteExpirationInSecs, authSessionId, patientSelectionUrl));
 			externalToken.setOtherClaims("launchType", getLaunchScopes(scope));
 		}
 		catch (IOException e) {
@@ -253,7 +254,7 @@ public class SmartLaunchAuthenticator implements Authenticator {
 	public void close() {
 	}
 
-	private String buildUserNameToken(AuthenticationFlowContext context, int absoluteExpirationInSecs, String clientId,
+	private String buildUserNameToken(AuthenticationFlowContext context, int absoluteExpirationInSecs, String authSessionId,
 			String patientSelectionUrl) throws IOException {
 		UserModel user = context.getUser();
 		String userName = user == null ? null : user.getUsername();
@@ -269,7 +270,7 @@ public class SmartLaunchAuthenticator implements Authenticator {
 		SmartUserNameToken userToken = new SmartUserNameToken(
 				userName,
 				absoluteExpirationInSecs,
-				clientId
+				authSessionId
 		);
 
 		String issuer = Urls.realmIssuer(context.getUriInfo().getBaseUri(), context.getRealm().getName());
